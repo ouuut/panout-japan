@@ -1902,7 +1902,7 @@ def head(title, desc, path, jsonld=None, extra_head="", body_class="", chapter="
 {og_block}<meta property="og:locale" content="{OG_LOCALE[CUR]}">
 {locale_alts}<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F5F3ED">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.svg?v=20261201b" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/geist-400.woff2?v=__FONT_VER__" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/app.css?v=__CSS_VER__">
 {boot}
@@ -3113,8 +3113,11 @@ def write_site(files):
         txt = txt.replace('/app/housing/app.css"', f'/app/housing/app.css?v={v}"')
         hv.write_text(txt, encoding="utf-8")
 
-    # favicon: official hand-drawn O mark in Wa-iro c1 (#0C8B7A / #1EB39E)
-    if MARK_JSON.is_file():
+    # favicon: Scheme D 6-hue Wa-iro segmented hand-drawn O (transparent dual-theme)
+    fav_src = SRC / "favicon.svg"
+    if fav_src.is_file():
+        fav = fav_src.read_text(encoding="utf-8")
+    elif MARK_JSON.is_file():
         _mk = json.loads(MARK_JSON.read_text(encoding="utf-8"))
         _x0, _y0, _x1, _y1 = _mk["bounds"]
         _mw, _mh = (_x1 - _x0), (_y1 - _y0)
