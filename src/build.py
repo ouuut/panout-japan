@@ -1817,6 +1817,7 @@ PAGES = []
 CSS_VER = "__CSS_VER__"
 JS_VER = "__JS_VER__"
 FONT_VER = "__FONT_VER__"
+FAV_VER = "__FAV_VER__"
 WEATHER_VER = "__WEATHER_VER__"
 
 
@@ -1902,7 +1903,7 @@ def head(title, desc, path, jsonld=None, extra_head="", body_class="", chapter="
 {og_block}<meta property="og:locale" content="{OG_LOCALE[CUR]}">
 {locale_alts}<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F5F3ED">
-<link rel="icon" href="/assets/favicon.svg?v=20261201b" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.svg?v=__FAV_VER__" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/geist-400.woff2?v=__FONT_VER__" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/app.css?v=__CSS_VER__">
 {boot}
@@ -2858,7 +2859,7 @@ def og_cards():
 
 
 def main():
-    global CSS_VER, JS_VER, FONT_VER, WEATHER_VER
+    global CSS_VER, JS_VER, FONT_VER, WEATHER_VER, FAV_VER
     files = {}
 
     # 天气快照的鲜度:JMA 的发表日不是今天时,页面会把昨天的数值当「今天」出(2026-11-04:
@@ -2957,12 +2958,15 @@ def main():
     CSS_VER = hashlib.sha1(css_bytes).hexdigest()[:8]
     files["/assets/app.css"] = css
     files["/assets/shell.js"] = js
+    # 图标 URL 的 ?v= 用图标字节的 sha256 前 8 位(与品牌门禁的口径一致):内容一变 URL 就变,
+    # 不会再出现「改了图但 ?v= 没动、缓存继续吃旧图」的陈旧缓存。
+    FAV_VER = hashlib.sha256(favicon_bytes()).hexdigest()[:8]
 
     # HTML was rendered before CSS_VER existed — patch placeholders now.
     for k, v in list(files.items()):
         if isinstance(v, str) and v.startswith("<!doctype html>"):
             files[k] = v.replace("__CSS_VER__", CSS_VER).replace("__JS_VER__", JS_VER) \
-                        .replace("__FONT_VER__", FONT_VER)
+                        .replace("__FONT_VER__", FONT_VER).replace("__FAV_VER__", FAV_VER)
 
     # GA4 闸:四条语言路由 × 7 页面 = 28 张静态页,每页恰好一段 gtag(由 head() 注入)。
     ga_bad = []
@@ -3046,6 +3050,33 @@ def build_fonts(charset):
         return {"ver": "0", "faces": ""}
 
 
+def favicon_bytes() -> bytes:
+    """站点图标的字节,换行统一成 CRLF(与 ouuut 家族标基线一致)。
+
+    `read_text` 会把 CRLF 归一成 LF,于是 Linux 上的构建发布出去的 SVG 只因为换行风格
+    就和 Windows 构建的 ouuut 系站点(以及家族标基线 b9553b29)对不上,品牌门禁按字节
+    比对时每天都会读成「图标被回退」。这里统一发射 CRLF,保证各平台产出同一份字节。
+    """
+    fav_src = SRC / "favicon.svg"
+    if fav_src.is_file():
+        fav = fav_src.read_text(encoding="utf-8")
+    elif MARK_JSON.is_file():
+        _mk = json.loads(MARK_JSON.read_text(encoding="utf-8"))
+        _x0, _y0, _x1, _y1 = _mk["bounds"]
+        _mw, _mh = (_x1 - _x0), (_y1 - _y0)
+        _sc = 56.0 / max(_mw, _mh)
+        _tx = (64.0 - _mw * _sc) / 2.0 - _x0 * _sc
+        _ty = (64.0 - _mh * _sc) / 2.0 - _y0 * _sc
+        fav = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+               f'<style>path{{fill:#0C8B7A}}@media (prefers-color-scheme:dark){{path{{fill:#1EB39E}}}}</style>'
+               f'<g transform="translate({_tx:.2f},{_ty:.2f}) scale({_sc:.5f})">'
+               f'<path d="{_mk["d"]}"/></g></svg>')
+    else:
+        fav = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+               '<circle cx="32" cy="32" r="22" fill="none" stroke="#0C8B7A" stroke-width="10"/></svg>')
+    return fav.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n").encode("utf-8")
+
+
 def write_site(files):
     for path, content in files.items():
         if path.endswith("/"):
@@ -3114,24 +3145,7 @@ def write_site(files):
         hv.write_text(txt, encoding="utf-8")
 
     # favicon: Scheme D 6-hue Wa-iro segmented hand-drawn O (transparent dual-theme)
-    fav_src = SRC / "favicon.svg"
-    if fav_src.is_file():
-        fav = fav_src.read_text(encoding="utf-8")
-    elif MARK_JSON.is_file():
-        _mk = json.loads(MARK_JSON.read_text(encoding="utf-8"))
-        _x0, _y0, _x1, _y1 = _mk["bounds"]
-        _mw, _mh = (_x1 - _x0), (_y1 - _y0)
-        _sc = 56.0 / max(_mw, _mh)
-        _tx = (64.0 - _mw * _sc) / 2.0 - _x0 * _sc
-        _ty = (64.0 - _mh * _sc) / 2.0 - _y0 * _sc
-        fav = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-               f'<style>path{{fill:#0C8B7A}}@media (prefers-color-scheme:dark){{path{{fill:#1EB39E}}}}</style>'
-               f'<g transform="translate({_tx:.2f},{_ty:.2f}) scale({_sc:.5f})">'
-               f'<path d="{_mk["d"]}"/></g></svg>')
-    else:
-        fav = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-               '<circle cx="32" cy="32" r="22" fill="none" stroke="#0C8B7A" stroke-width="10"/></svg>')
-    (SITE / "assets/favicon.svg").write_text(fav, encoding="utf-8")
+    (SITE / "assets/favicon.svg").write_bytes(favicon_bytes())
 
 def write_data():
     d = SITE / "data"
