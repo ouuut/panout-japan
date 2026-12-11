@@ -2128,6 +2128,7 @@ def foot():
 <nav class="foot-siblings" aria-label="ouuut network">
 <a href="https://ouuut.com/" target="_blank" rel="noopener">ouuut.com ↗</a>
 <a href="https://find.ouuut.com/" target="_blank" rel="noopener">find.ouuut.com ↗</a>
+<a href="https://china.ouuut.com/" target="_blank" rel="noopener">china.ouuut.com ↗</a>
 <a href="https://speak.ouuut.com/" target="_blank" rel="noopener">speak.ouuut.com ↗</a>
 <a href="https://chill.ouuut.com/" target="_blank" rel="noopener">chill.ouuut.com ↗</a>
 <a href="https://make.ouuut.com/" target="_blank" rel="noopener">make.ouuut.com ↗</a>
@@ -3323,6 +3324,7 @@ def write_meta(font_meta):
 - [人口](/population/): 2025年国勢調査、{POP['meta']['n']:,}市町村。91.2%が減少、73.4%が減少市町村に住む。2050年は社人研推計で{POP_N['pop2050']:,}人。CSV: /data/population.csv
 
 Build: {BUILD_STAMP}. Sources: 気象庁, USGS ComCat, 警視庁, NHK, 日経, 朝日, 時事, 読売, JNN, 共同, 総務省統計局, 国立社会保障・人口問題研究所.
+Network: https://ouuut.com/ · https://find.ouuut.com/ · https://china.ouuut.com/ · https://speak.ouuut.com/ · https://chill.ouuut.com/ · https://make.ouuut.com/ · https://assets.ouuut.com/
 """, encoding="utf-8")
     (SITE / "llms-full.txt").write_text(f"""# {BRAND} — Full Context Atlas
 
@@ -3344,6 +3346,7 @@ Build: {BUILD_STAMP}. Sources: 気象庁, USGS ComCat, 警視庁, NHK, 日経, �
 6. Population (人口): {SITE_URL}/population/ — 2025 Census across {POP['meta']['n']:,} municipalities, 2050 IPSS projection {POP_N['pop2050']:,} (CSV: {SITE_URL}/data/population.csv)
 
 Build: {BUILD_STAMP}. Operator: OUUUT (https://ouuut.com/) / Sai Nakamoto (https://saaaai.com/).
+Network: https://ouuut.com/ · https://find.ouuut.com/ · https://china.ouuut.com/ · https://speak.ouuut.com/ · https://chill.ouuut.com/ · https://make.ouuut.com/ · https://assets.ouuut.com/
 """, encoding="utf-8")
 
 
