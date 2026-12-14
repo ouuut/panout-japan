@@ -57,6 +57,8 @@ export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
   const raw = url.searchParams.get('lang');
+  // Keep an explicit Japanese landing page; do not rewrite saved language.
+  if (url.pathname === '/' && raw === 'ja') return context.next();
   if (raw) {
     const key = raw.trim().toLowerCase();
     const prefix = PREFIX[key];

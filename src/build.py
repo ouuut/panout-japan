@@ -1852,7 +1852,7 @@ def head(title, desc, path, jsonld=None, extra_head="", body_class="", chapter="
         lang_boot = (
             "var pl=null;try{pl=localStorage.getItem('pj-lang')}catch(e){}"
             "if(!pl&&/(?:^|;\\s*)pj_lang=(ja|zh-Hans|zh-Hant|en)\\b/.test(document.cookie))pl=RegExp.$1;"
-            "if(!navigator.webdriver){"
+            "if(!(location.pathname==='/'&&new URLSearchParams(location.search).get('lang')==='ja')&&!navigator.webdriver){"
             "var tg=pl||'';"
             "if(!tg){"
             "var ls=navigator.languages||[navigator.language||''];"
