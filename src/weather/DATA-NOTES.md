@@ -1,16 +1,16 @@
 # Weather snapshot
 
-Generated at **2027-01-01T22:01:10Z**; this is a static JMA forecast snapshot, not live observations.
+Generated at **2027-01-02T21:10:57Z**; this is a static JMA forecast snapshot, not live observations.
 
 ## Fetch
 
 - 95 JMA resources requested; downloaded **95**, reused cache **0**.
-- Short-range report timestamps: **2027-01-02T05:00:00+09:00** through **2027-01-02T06:00:00+09:00** (JST offsets preserved).
+- Short-range report timestamps: **2027-01-03T05:00:00+09:00** through **2027-01-03T05:00:00+09:00** (JST offsets preserved).
 - The static map geometry in `geo.js` is not refetched by the daily job.
 
 ## Validation
 
-- Regions **47**, geometries **47**, categories `{"cloud": 22, "snow": 12, "clear": 13}`.
+- Regions **47**, geometries **47**, categories `{"snow": 12, "cloud": 22, "clear": 13}`.
 - Missing values: `{"todayHigh": 0, "todayLow": 47, "todayPop": 0, "weekHigh": 47, "weekLow": 47, "weekPop": 47, "weekReliability": 94, "emptyOverviewText": 0, "missingTomorrowJa": 0}`.
 - `null` means JMA did not issue the value. No temperature, precipitation probability, reliability, observation or overview is invented.
 - `week[0]` is the day after the report date; the UI renders today from `today`/`pop` and the next six days from `week`.
